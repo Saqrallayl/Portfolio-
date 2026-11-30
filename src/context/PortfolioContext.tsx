@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { getDefaultPortfolioBootstrap } from '../data/defaultStudio';
 import type { PortfolioBootstrap } from '../types/portfolio';
 
 type ThemeMode = 'ivory' | 'obsidian';
@@ -63,7 +64,8 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     try {
       setError(null);
       const res = await fetch('/api/public/bootstrap');
-      if (!res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
         throw new Error('Unable to load portfolio content.');
       }
       const json = (await res.json()) as PortfolioBootstrap;
@@ -76,8 +78,18 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (json.siteSettings?.accent_color) {
         document.documentElement.style.setProperty('--accent-copper', json.siteSettings.accent_color);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Network error while loading studio.');
+    } catch {
+      const fallback = getDefaultPortfolioBootstrap();
+      setData(fallback);
+      setError(null);
+      if (!hasUserToggledTheme && fallback.siteSettings?.default_theme) {
+        const initialMode = fallback.siteSettings.default_theme === 'obsidian' ? 'obsidian' : 'ivory';
+        setThemeState(initialMode);
+        applyThemeClass(initialMode);
+      }
+      if (fallback.siteSettings?.accent_color) {
+        document.documentElement.style.setProperty('--accent-copper', fallback.siteSettings.accent_color);
+      }
     } finally {
       setLoading(false);
     }

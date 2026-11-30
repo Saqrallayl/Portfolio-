@@ -16,6 +16,7 @@ import {
   STAGGER_ITEM_VARIANTS,
   toProgressPercent,
 } from './motion';
+import { getDefaultPortfolioBootstrap } from '../data/defaultStudio';
 import type { LabExperiment, Project } from '../types/portfolio';
 
 function makeProject(overrides: Partial<Project>): Project {
@@ -213,5 +214,16 @@ test('toProgressPercent clamps and rounds normalized scroll progress', () => {
   assert.equal(toProgressPercent(0.456), 46);
   assert.equal(toProgressPercent(1.25), 100);
   assert.equal(toProgressPercent(Number.NaN), 0);
+});
+
+test('getDefaultPortfolioBootstrap returns full fallback studio data for offline/static hosting', () => {
+  const bootstrap = getDefaultPortfolioBootstrap();
+  assert.equal(bootstrap.profile.name, 'Abdulfatah Usman');
+  assert.equal(bootstrap.projects.length, 4);
+  assert.equal(bootstrap.experiments.length, 4);
+  assert.equal(bootstrap.navigation.length, 6);
+  assert.ok(bootstrap.skills.length >= 20);
+  assert.ok(bootstrap.nowEntries.length >= 1);
+  assert.ok(bootstrap.homepage.hero_headline.length > 0);
 });
 

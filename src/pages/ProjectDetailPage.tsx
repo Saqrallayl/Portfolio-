@@ -31,7 +31,10 @@ export const ProjectDetailPage: React.FC = () => {
       setLoading(false);
     }
     fetch(`/api/public/projects/${encodeURIComponent(slug || '')}`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        const contentType = res.headers.get('content-type') || '';
+        return res.ok && contentType.includes('application/json') ? res.json() : null;
+      })
       .then((json) => {
         if (!active) return;
         if (json) setProject(json);
